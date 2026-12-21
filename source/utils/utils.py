@@ -4,6 +4,18 @@ import source.utils.params as p
 
 from PySide6.QtCore import QMetaObject, Qt
 
+
+def imread_unicode(path, flags=cv2.IMREAD_COLOR):
+    """Read image files from paths containing non-ASCII characters on Windows."""
+    try:
+        data = np.fromfile(path, dtype=np.uint8)
+    except OSError:
+        return None
+    if data.size == 0:
+        return None
+    return cv2.imdecode(data, flags)
+
+
 if platform.system() == "Windows":
     import source.utils.os_windows_backend as gui
 elif platform.system() == "Linux":
@@ -253,7 +265,7 @@ class Locate(): # if inputing np.ndarray, convert to BGR first!
         if isinstance(template, str):
             template_path = template
             Locate.tsize["name"] = template_path
-            template = cv2.imread(template_path)
+            template = imread_unicode(template_path)
             if template is None or template.size == 0:
                 raise FileNotFoundError(
                     f"Unable to load image template: {template_path}. "

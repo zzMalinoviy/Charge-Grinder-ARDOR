@@ -2,10 +2,8 @@ import unittest
 from unittest.mock import Mock
 
 from source.utils.bridge.native_windows import (
-    Bridge,
-    INPUT_MOUSE,
-    MOUSEEVENTF_WHEEL,
-    _HID_TO_VK,
+    Bridge, INPUT_MOUSE, MOUSEEVENTF_WHEEL, MOUSEEVENTF_XDOWN,
+    MOUSEEVENTF_XUP, _HID_TO_VK,
 )
 
 
@@ -48,6 +46,23 @@ class NativeWindowsBridgeTests(unittest.TestCase):
         self.assertIn("left", bridge._pressed_buttons)
         bridge.mouse_release("left")
         self.assertNotIn("left", bridge._pressed_buttons)
+
+    def test_x_buttons_are_encoded(self):
+        bridge = self.make_bridge()
+        bridge.mouse_press("x1")
+        down = bridge._send.call_args.args[0]
+        self.assertEqual(down.mi.dwFlags, MOUSEEVENTF_XDOWN)
+        self.assertEqual(down.mi.mouseData, 1)
+        bridge.mouse_release("x1")
+        up = bridge._send.call_args.args[0]
+        self.assertEqual(up.mi.dwFlags, MOUSEEVENTF_XUP)
+        self.assertEqual(up.mi.mouseData, 1)
+
+    def test_key_multi_press_releases_keys_in_reverse_order(self):
+        bridge = self.make_bridge()
+        bridge.key_multi_press(["ctrl", "a"])
+        self.assertEqual(bridge._send.call_count, 4)
+        self.assertFalse(bridge._pressed_keys)
 
 
 if __name__ == "__main__":

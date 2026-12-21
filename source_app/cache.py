@@ -3,6 +3,8 @@ from source.teams import HARD, TEAMS
 from source.utils.utils import amplify
 from source.utils.paths import PTH
 from cv2 import imread
+import cv2
+import logging
 from source_app.params import CACHE
 
 
@@ -29,5 +31,14 @@ class CacheWorker(QObject):
     def run(self):
         for (read, write) in self.paths:
             image = imread(read)
-            CACHE[write] = amplify(image)
+            if image is None or image.size == 0:
+                logging.error(
+                    "Cache image is missing or unreadable: %s (key: %s)",
+                    read, write
+                )
+                continue
+            try:
+                CACHE[write] = amplify(image)
+            except (ValueError, cv2.error):
+                logging.exception("Failed to prepare cache image: %s", read)
         self.finished.emit()

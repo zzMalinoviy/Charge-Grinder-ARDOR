@@ -7,7 +7,6 @@ only hardware-originated Raw Input may ignore injected events.
 import ctypes
 import os
 import atexit
-import threading
 from ctypes import wintypes
 
 
@@ -117,7 +116,6 @@ class Bridge:
         self._opened = False
         self._pressed_keys = set()
         self._pressed_buttons = set()
-        self._state_lock = threading.RLock()
         if auto_open:
             self.open()
         atexit.register(self._safe_close)
@@ -168,18 +166,22 @@ class Bridge:
 
     def mouse_press(self, button="left"):
         flags = {"left": MOUSEEVENTF_LEFTDOWN, "right": MOUSEEVENTF_RIGHTDOWN,
-                 "middle": MOUSEEVENTF_MIDDLEDOWN}
+                 "middle": MOUSEEVENTF_MIDDLEDOWN, "x1": MOUSEEVENTF_XDOWN,
+                 "x2": MOUSEEVENTF_XDOWN}
         if button not in flags:
             raise NativeBridgeError(f"Unsupported mouse button: {button}")
-        self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, 0, flags[button], 0, 0)))
+        data = 1 if button == "x1" else 2 if button == "x2" else 0
+        self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, data, flags[button], 0, 0)))
         self._pressed_buttons.add(button)
 
     def mouse_release(self, button="left"):
         flags = {"left": MOUSEEVENTF_LEFTUP, "right": MOUSEEVENTF_RIGHTUP,
-                 "middle": MOUSEEVENTF_MIDDLEUP}
+                 "middle": MOUSEEVENTF_MIDDLEUP, "x1": MOUSEEVENTF_XUP,
+                 "x2": MOUSEEVENTF_XUP}
         if button not in flags:
             raise NativeBridgeError(f"Unsupported mouse button: {button}")
-        self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, 0, flags[button], 0, 0)))
+        data = 1 if button == "x1" else 2 if button == "x2" else 0
+        self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, data, flags[button], 0, 0)))
         self._pressed_buttons.discard(button)
 
     def mouse_click(self, button="left", delay_ms=30):

@@ -15,14 +15,14 @@ Write-Host ("Windows: {0} ({1})" -f [Environment]::OSVersion.VersionString, (Get
 Write-Host ("PowerShell: {0}; process: {1}-bit" -f $PSVersionTable.PSVersion, ([IntPtr]::Size * 8))
 Write-Host ""
 
-$matches = @()
+$foundDevices = @()
 try {
     $devices = Get-CimInstance Win32_PnPEntity
     foreach ($device in $devices) {
         $ids = @($device.HardwareID) -join ";"
         $instance = [string]$device.PNPDeviceID
         if (($ids -match [regex]::Escape($needle)) -or ($instance -match [regex]::Escape($needle))) {
-            $matches += [pscustomobject]@{
+            $foundDevices += [pscustomobject]@{
                 Name       = $device.Name
                 Status     = $device.Status
                 Class      = $device.PNPClass
@@ -35,12 +35,12 @@ try {
     Write-Warning ("CIM enumeration failed: {0}" -f $_.Exception.Message)
 }
 
-if ($matches.Count -eq 0) {
+if ($foundDevices.Count -eq 0) {
     Write-Warning "No matching PnP device found. Reconnect the mouse and run again."
     exit 1
 }
 
-$matches | Format-List
-Write-Host ("Found {0} matching device record(s)." -f $matches.Count) -ForegroundColor Green
+$foundDevices | Format-List
+Write-Host ("Found {0} matching device record(s)." -f $foundDevices.Count) -ForegroundColor Green
 Write-Host ""
 Write-Host "Note: enumeration confirms Windows sees the device; it does not test game input compatibility."

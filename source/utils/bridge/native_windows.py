@@ -187,8 +187,10 @@ class Bridge:
     def mouse_click(self, button="left", delay_ms=30):
         import time
         self.mouse_press(button)
-        time.sleep(max(0, int(delay_ms)) / 1000)
-        self.mouse_release(button)
+        try:
+            time.sleep(max(0, int(delay_ms)) / 1000)
+        finally:
+            self.mouse_release(button)
 
     def _key_code(self, key):
         key = str(key).lower()
@@ -231,14 +233,20 @@ class Bridge:
     def key_tap(self, key, delay_ms=35):
         import time
         self.key_press(key)
-        time.sleep(max(0, int(delay_ms)) / 1000)
-        self.key_release(key)
+        try:
+            time.sleep(max(0, int(delay_ms)) / 1000)
+        finally:
+            self.key_release(key)
 
     def key_multi_press(self, keys):
-        for key in keys:
-            self.key_press(key)
-        for key in reversed(keys):
-            self.key_release(key)
+        pressed = []
+        try:
+            for key in keys:
+                self.key_press(key)
+                pressed.append(key)
+        finally:
+            for key in reversed(pressed):
+                self.key_release(key)
 
     def shutdown(self, force=False):
         self.close()

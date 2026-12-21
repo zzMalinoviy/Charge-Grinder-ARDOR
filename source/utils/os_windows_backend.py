@@ -13,7 +13,7 @@ from source.utils.movement.builder import build_trajectory
 from source.utils.movement.inertia import get_inherited_velocity, update_inertia
 from source.utils.movement.pointer_gain import update_pointer_scale, execute_trajectory
 
-from source.utils.bridge.bridge import Bridge
+from source.utils.bridge.native_windows import Bridge
 
 try:
     ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))

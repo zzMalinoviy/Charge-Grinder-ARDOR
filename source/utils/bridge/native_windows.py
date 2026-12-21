@@ -6,6 +6,8 @@ only hardware-originated Raw Input may ignore injected events.
 """
 import ctypes
 import os
+import atexit
+import threading
 from ctypes import wintypes
 
 
@@ -113,8 +115,12 @@ class Bridge:
         self._user32.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int)
         self._user32.SendInput.restype = wintypes.UINT
         self._opened = False
+        self._pressed_keys = set()
+        self._pressed_buttons = set()
+        self._state_lock = threading.RLock()
         if auto_open:
             self.open()
+        atexit.register(self._safe_close)
 
     def _send(self, item):
         sent = self._user32.SendInput(1, ctypes.byref(item), ctypes.sizeof(INPUT))
@@ -125,8 +131,19 @@ class Bridge:
     def open(self):
         self._opened = True
 
+    def _safe_close(self):
+        try:
+            self.close()
+        except Exception:
+            pass
+
     def close(self):
         self.key_release_all()
+        for button in tuple(self._pressed_buttons):
+            try:
+                self.mouse_release(button)
+            except Exception:
+                pass
         self._opened = False
 
     def is_open(self):
@@ -144,7 +161,9 @@ class Bridge:
         return None
 
     def mouse_scroll(self, wheel):
-        item = INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, int(wheel) * WHEEL_DELTA, MOUSEEVENTF_WHEEL, 0, 0))
+        # mouseData is an unsigned DWORD; encode negative wheel deltas as two's complement.
+        wheel_data = (int(wheel) * WHEEL_DELTA) & 0xFFFFFFFF
+        item = INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, wheel_data, MOUSEEVENTF_WHEEL, 0, 0))
         self._send(item)
 
     def mouse_press(self, button="left"):
@@ -153,6 +172,7 @@ class Bridge:
         if button not in flags:
             raise NativeBridgeError(f"Unsupported mouse button: {button}")
         self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, 0, flags[button], 0, 0)))
+        self._pressed_buttons.add(button)
 
     def mouse_release(self, button="left"):
         flags = {"left": MOUSEEVENTF_LEFTUP, "right": MOUSEEVENTF_RIGHTUP,
@@ -160,6 +180,7 @@ class Bridge:
         if button not in flags:
             raise NativeBridgeError(f"Unsupported mouse button: {button}")
         self._send(INPUT(type=INPUT_MOUSE, mi=MOUSEINPUT(0, 0, 0, flags[button], 0, 0)))
+        self._pressed_buttons.discard(button)
 
     def mouse_click(self, button="left", delay_ms=30):
         import time
@@ -187,21 +208,23 @@ class Bridge:
         flags = (KEYEVENTF_KEYUP if released else 0) | (KEYEVENTF_EXTENDEDKEY if extended else 0)
         item = INPUT(type=INPUT_KEYBOARD, ki=KEYBDINPUT(vk, 0, flags, 0, 0))
         self._send(item)
+        return key.lower()
 
     def key_press(self, key):
-        self._key_event(key)
+        normalized = self._key_event(key)
+        self._pressed_keys.add(normalized)
 
     def key_release(self, key):
-        self._key_event(key, released=True)
+        normalized = self._key_event(key, released=True)
+        self._pressed_keys.discard(normalized)
 
     def key_release_all(self):
-        # Release every key this backend knows about, including letter and digit keys.
-        keys = list(_KEY_NAMES) + list("abcdefghijklmnopqrstuvwxyz0123456789")
-        for key in keys:
+        # Only release keys this instance actually pressed; never disturb unrelated input.
+        for key in tuple(self._pressed_keys):
             try:
                 self._key_event(key, released=True)
-            except NativeBridgeError:
-                continue
+            finally:
+                self._pressed_keys.discard(key)
 
     def key_tap(self, key, delay_ms=35):
         import time

@@ -195,11 +195,12 @@ class Bridge:
         self._key_event(key, released=True)
 
     def key_release_all(self):
-        # Send releases for all keys that this backend can emit.
-        for usage in _HID_TO_VK:
+        # Release every key this backend knows about, including letter and digit keys.
+        keys = list(_KEY_NAMES) + list("abcdefghijklmnopqrstuvwxyz0123456789")
+        for key in keys:
             try:
-                self._key_event(next((k for k, v in _KEY_NAMES.items() if v == usage), chr(ord("a") + usage - 4) if 4 <= usage <= 29 else ""), released=True)
-            except (NativeBridgeError, ValueError):
+                self._key_event(key, released=True)
+            except NativeBridgeError:
                 continue
 
     def key_tap(self, key, delay_ms=35):

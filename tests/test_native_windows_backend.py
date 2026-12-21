@@ -58,6 +58,16 @@ class NativeWindowsBridgeTests(unittest.TestCase):
         self.assertEqual(up.mi.dwFlags, MOUSEEVENTF_XUP)
         self.assertEqual(up.mi.mouseData, 1)
 
+
+    def test_close_releases_mouse_even_if_key_cleanup_fails(self):
+        bridge = self.make_bridge()
+        bridge._pressed_buttons.add("left")
+        bridge.key_release_all = Mock(side_effect=RuntimeError("key release failed"))
+        bridge.close()
+        self.assertEqual(bridge._send.call_count, 1)
+        self.assertFalse(bridge._pressed_buttons)
+        self.assertFalse(bridge.is_open())
+
     def test_key_multi_press_releases_keys_in_reverse_order(self):
         bridge = self.make_bridge()
         bridge.key_multi_press(["ctrl", "a"])

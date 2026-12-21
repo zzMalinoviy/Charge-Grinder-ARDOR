@@ -4,6 +4,18 @@ import source.utils.params as p
 
 from PySide6.QtCore import QMetaObject, Qt
 
+
+def imread_unicode(path, flags=cv2.IMREAD_COLOR):
+    """Read image files from paths containing non-ASCII characters on Windows."""
+    try:
+        data = np.fromfile(path, dtype=np.uint8)
+    except OSError:
+        return None
+    if data.size == 0:
+        return None
+    return cv2.imdecode(data, flags)
+
+
 if platform.system() == "Windows":
     import source.utils.os_windows_backend as gui
 elif platform.system() == "Linux":
@@ -251,8 +263,14 @@ class Locate(): # if inputing np.ndarray, convert to BGR first!
     @staticmethod
     def _load_template(template, comp=1, v_comp=None, h_comp=None, distort=None):
         if isinstance(template, str):
-            Locate.tsize["name"] = template
-            template = cv2.imread(template)
+            template_path = template
+            Locate.tsize["name"] = template_path
+            template = imread_unicode(template_path)
+            if template is None or template.size == 0:
+                raise FileNotFoundError(
+                    f"Unable to load image template: {template_path}. "
+                    "Check that the PNG exists in ImageAssets/UI."
+                )
             Locate.tsize["size"] = template.shape[1::-1]
         elif not isinstance(template, np.ndarray):
             raise TypeError(f"Locate doesn't support template type '{type(template).__name__}'")
@@ -428,6 +446,8 @@ def amplify(img, sigma_list=[15, 80, 250], alpha=0.1, beta=0.3, gamma=2.4):
     - beta: Brightness control (0.0-1.0)
     - gamma: Final gamma correction
     """
+    if img is None or not isinstance(img, np.ndarray) or img.size == 0:
+        raise ValueError("Cannot amplify an empty screenshot/image.")
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
     l_float = l.astype(np.float32) / 255.0

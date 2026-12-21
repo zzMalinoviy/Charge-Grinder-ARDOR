@@ -1,0 +1,20 @@
+name: Windows backend checks
+
+on:
+  push:
+    branches: [ardor-native-input]
+  pull_request:
+    branches: [main]
+
+jobs:
+  native-input-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        run: python -m compileall -q source tests
+      - name: Run native input unit tests
+        run: python -m unittest tests.test_native_windows_backend -v

@@ -1,273 +1,453 @@
-<div align="center">
-<!-- <a href="https://github.com/Walpth/Charge-Grinder/releases/latest/download/app.exe">
-  <img alt="Download" src="https://img.shields.io/badge/app.exe-Download-blue.svg">
-</a> -->
-<img alt="version" src="https://img.shields.io/github/v/release/Walpth/Charge-Grinder">
-<img alt="download" src="https://img.shields.io/github/downloads/Walpth/Charge-Grinder/total">
-<img alt="language" src="https://img.shields.io/badge/Language-Python-blue">
-<img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue">
-</div>
-<div align="center"> 
-<a href="https://www.paypal.com/ncp/payment/98WFWFCUHLQML">
-  <img src="https://img.shields.io/badge/Support-PayPal-blue.svg?logo=paypal" alt="PayPal Donate" />
-</a>
-<a href="https://github.com/sponsors/Walpth">
-  <img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-lightgrey?logo=github" alt="GitHub Sponsors" />
-</a>
-</div>
-<p align="center" > You can contact me on Discord: @walpth</p>
+# Charge-Grinder ARDOR
 
-```
-                   ________                             ______     _           __         
-                  / ____/ /_  ____ __________ ____     / ____/____(_)___  ____/ /__  _____
-                 / /   / __ \/ __ `/ ___/ __ `/ _ \   / / __/ ___/ / __ \/ __  / _ \/ ___/
-                / /___/ / / / /_/ / /  / /_/ /  __/  / /_/ / /  / / / / / /_/ /  __/ /    
-                \____/_/ /_/\__,_/_/   \__, /\___/   \____/_/  /_/_/ /_/\__,_/\___/_/     
-                                      /____/
+Русскоязычная документация форка [Charge-Grinder](https://github.com/Walpth/Charge-Grinder) — инструмента автоматизации прохождения Mirror Dungeon и фарма в **Limbus Company**.
 
-                          A Limbus Company bot that charges through MD6 for you
-```
+> **Статус форка:** экспериментальная ветка. В ней ведётся работа над альтернативным Windows-бэкендом ввода для мышей, которым не требуется Logitech G HUB или Razer Synapse. Совместимость с ARDOR GAMING Overhit и фактическая работа ввода непосредственно в Limbus Company ещё требуют проверки.
+
+## Содержание
+- [О проекте](#о-проекте)
+- [Возможности](#возможности)
+- [Изменения форка ARDOR](#изменения-форка-ardor)
+- [Требования](#требования)
+- [Установка и запуск](#установка-и-запуск)
+- [Настройка игры](#настройка-игры)
+- [Диагностика ARDOR](#диагностика-ardor)
+- [Ограничения и безопасность](#ограничения-и-безопасность)
+- [Разработка и тесты](#разработка-и-тесты)
+- [Благодарности](#благодарности)
 
 ---
 
-<img align="left" src="ImageAssets/readme/preview.png" width="55%">
+## О проекте
 
-  - ### ⚡ Speed
-  A **Normal MD6** run lasts between **23-25 minutes**.
-  And it takes **35-45 minutes** for one **Hard MD** run with a Rupture team.
+Charge-Grinder — бот для Limbus Company, автоматизирующий повторяющиеся действия во время прохождения Mirror Dungeon (MD) и фарма Luxcavation.
 
-  - ### Starts from any moment of MD exploration
+Этот репозиторий — пользовательский форк оригинального проекта. Основная задача форка ARDOR — исследовать возможность работы Windows-версии с обычными HID-мышами без обязательной зависимости от фирменного ПО Logitech G HUB или Razer Synapse.
 
-  - ### Restarts if run fails
-  If all selected sinners are dead, the bot (with default settings) will restart the run.
+- **Оригинальный проект:** [Walpth/Charge-Grinder](https://github.com/Walpth/Charge-Grinder)
+- **Форк:** [zzMalinoviy/Charge-Grinder-ARDOR](https://github.com/zzMalinoviy/Charge-Grinder-ARDOR)
+- **Рабочая ветка:** `ardor-native-input`
 
-  - ### Reclicks if action failed
-    Sometimes timings mess up, so in order to address this issue most bot actions are verified.
+## Возможности
 
-  - ### Supports Luxcavation grind
+Функции ниже относятся к исходному Charge-Grinder; доступность и поведение зависят от версии программы и настроек:
 
-<br clear="left" />
+- автоматический выбор команды по ключевым словам в её названии;
+- ротация между заранее настроенными командами;
+- выбор наборов этажей и приоритетов событий;
+- анализ доступных узлов и построение маршрута;
+- автоматизация боёв в Mirror Dungeon;
+- покупка и объединение E.G.O Gifts;
+- поддержка фарма Luxcavation;
+- экспорт статистики прохождений из игрового журнала в CSV.
 
-# Functionality:
+Подробное описание исходных функций и иллюстрации: [оригинальная документация](https://github.com/Walpth/Charge-Grinder).
 
-- ## Auto-selects the team
-  ### *This means that you need to set up the correct team names in advance.*
-  ### Team Name Detection Rules
+## Изменения форка ARDOR
 
-  - The bot determines the team to select based on the **keyword icon** assigned to that team.
+### Альтернативный Windows backend
 
-  - #### 1. Supported Keywords
-      - **Single word:**
-  
-        **SLASH, PIERCE, BLUNT,<br> BURN, BLEED, TREMOR, RUPTURE, SINKING, POISE, CHARGE,<br> WRATH, LUST, SLOTH, GLUT. , GLOOM, PRIDE, ENVY**
+Вместо обращения к мосту, рассчитанному на Logitech G HUB или Razer Synapse, форк содержит реализацию Windows-ввода на базе Win32 API `SendInput`.
 
-    - **Two-word combinations:**
-      - Any combination of two of the above keywords (without `#number`) is also supported.
+Реализованы операции:
+- относительное перемещение мыши;
+- нажатие и отпускание левой, правой, средней и дополнительных кнопок;
+- прокрутка колеса;
+- нажатие и отпускание клавиш;
+- групповое нажатие клавиш и освобождение удерживаемого ввода при завершении.
 
-  - #### 2. Special Rules
-    - **Single-word team names** can include `#number` (e.g., `SINKING#2`).
-    - The bot scrolls through teams until it finds the **uppermost matching team**.
-    - If multiple teams share the same keyword icon (e.g., in MD runs), the bot selects the **n-th occurrence** of that keyword in your team list.
-        - **Example:** If searching for `"SINKING"` and it’s the second `"SINKING"` team in your setup, the bot will choose the **second occurrence**.  
+**Важное ограничение:** `SendInput` отправляет синтетические события Windows. Он не управляет USB-контроллером мыши и не эмулирует аппаратный HID-пакет. Некоторые игры могут не принимать такой ввод, например если используют собственный путь Raw Input. Поэтому успешное прохождение автоматических тестов не гарантирует работу в Limbus Company.
 
-          <img src="ImageAssets/readme/duplicates.png" width="100%">
+### Проверяемое устройство
 
-  - #### 3. Fallback
-    - If no matching keyword is found, the bot defaults to the **default team**.
+В процессе разработки проверяется мышь **ARDOR GAMING Overhit ARD-OH3325-BK**. Для неё обнаружены идентификаторы:
+- Vendor ID: `258A`
+- Product ID: `1007`
 
-  ### Supported name examples:
+Наличие этих идентификаторов в Windows подтверждает обнаружение устройства, но не доказывает совместимость автоматизации с игрой.
 
-  <img src="ImageAssets/readme/team_names.png" width="100%">
+## Требования
 
-- ## Rotates teams
-  <img src="ImageAssets/readme/rotation.png" width="100%">
+Для запуска из исходников на Windows:
+- Windows 10 или Windows 11;
+- Python 3.10+ (CI проекта использует Python 3.11);
+- `pip`;
+- зависимости из `requirements.txt`;
+- Limbus Company с интерфейсом на английском языке.
 
-  ### Upper row:
-  - *Orange* - currently displayed team
-  - *Blue* - other teams included in the rotation
-  - The rotation starts from the curretly displayed team and moves from left to right
-  ### Lower row:
-  - Affinities of the selected team
-  - Affects EGO gift team build
-  - Order matters, at least one is always selected
+## Установка и запуск
 
+1. Откройте [рабочую ветку ardor-native-input](https://github.com/zzMalinoviy/Charge-Grinder-ARDOR/tree/ardor-native-input).
+2. Нажмите **Code → Download ZIP** и распакуйте архив в отдельную папку.
+3. Откройте PowerShell в корневой папке проекта.
+4. Создайте и активируйте виртуальное окружение:
 
-- ## Recommended Team
-  - **Normal MD:** Burn is the fastest team with average time of 22 minutes per run.  
-  - **Hard MD:** Rupture is the best team with average time of 38 minutes per run.
-  - **Extreme MD:** Both Rupture and Tremor are viable options.<br><br>
+   ```powershell
+   py -3 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-  <img src="ImageAssets/readme/team.png" alt="Team" width="100%">
+5. Установите зависимости:
 
-- ## Selects Floor Packs
-  <img align="left" src="ImageAssets/readme/config.png" width="55%">
+   ```powershell
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-    ### By default:
-    - Avoids packs with high mortality rate and long fights such as:  
-      **The Noon of Violet, Murder on the WARP Express, Full-Stopped by a Bullet, Timekilling Time, Nocturnal Sweeping** and some other.
-    - Prioritizes floors with unique ego gifts such as:  
-      **The Outcast, Hell's Chicken** and some other.
-    <br>
+6. Запустите приложение:
 
-    ### You can set your own pack priority in config!
-    - ***Important note: Prioritized and Avoided packs are specific to each team.***
-    - ***There are two different configs for Normal MD and Hard MD***
+   ```powershell
+   python App.py
+   ```
 
-  <br clear="left" />
+Если команда `py` недоступна, проверьте, что Python установлен и добавлен в PATH. Если PowerShell запрещает активацию окружения, можно запускать интерпретатор напрямую: `.venv\Scripts\python.exe App.py`.
 
-- ## Selects the best next node
-  ### Bot can detect:
+> Состав зависимостей и способ запуска могут меняться вместе с исходным проектом. Если установка не проходит, приложите текст ошибки и версию Python.
 
-  <img align="center" src="ImageAssets/readme/nodes.png" />
+## Настройка игры
 
-  ### Time cost of each node: <p>
-  - **Event: 0s, Normal: 52s, Miniboss: 67s, Focused: 77s, Risky: 87s**
+Рекомендации исходного проекта:
+- язык интерфейса игры должен быть английским;
+- окно игры должно быть полностью видно на экране;
+- рекомендуется соотношение сторон 16:9;
+- для распознавания обычно подходит 1920×1080; также можно проверить 1280×720 в оконном режиме;
+- отключите HDR, если он вызывает проблемы с распознаванием;
+- не перемещайте мышь вручную во время работы автоматизации;
+- сначала проверьте программу в безопасной ситуации и не оставляйте её без наблюдения.
 
-  ### The bot analyzes all visible nodes and builds the fastest path:
+## Диагностика ARDOR
 
-  <img align="center" src="ImageAssets/readme/paths.png" />
+В репозитории есть read-only скрипт для проверки обнаружения мыши Windows:
 
-- ## Handles battles
-  ### Normal MD:
-  - Winrates focused encounters.
-  - Chains skills 1 and 2 for human encounters. 
-  - Skill 3 animations take more time than necessary so it is best to avoid it.
-  - Doesn't use any EGO, because it is a huge time waste.<br><br>
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\ardor_device_diagnostic.ps1
+```
 
-  <img src="ImageAssets/readme/skills.gif"  width='100%' />
+Он предназначен для перечисления PnP-устройств с VID/PID `258A:1007`. Скрипт не должен отправлять клики, перемещать курсор, открывать HID-дескрипторы или менять драйверы.
 
-  ### Hard MD:
-  - **All battles** are winrated.
-  - If the clash is **Struggling** or **Hopeless**, the bot uses the leftmost available EGO.
-  - If a clash is **Struggling/Hopeless** and an EGO is selected, it will be replaced with a defense skill, provided there are fewer than 3 such cases.
-  - If after EGO selection there are 3 or more **Struggling/Hopeless** clashes, replaces the EGO with high-rolling alternative.<br>
-  
-  High-rolling EGO options include: <br>
+Инструкция: [tools/ARDOR_DIAGNOSTIC.md](tools/ARDOR_DIAGNOSTIC.md).
 
-  ***Sunshower, Magic Bullet, Holiday, Effervescent Corrosion, Dimension Shredder, Ebony Stem, Binds, Ya Sunyata Tad Rupam, Garden of Thorns, AEDD, Lantern, Cavernous Wailing, Capote, Pursuance, Regret, Rime Shank, Wishing Cairn, Electric Screaming, 4th Match Flame, Red Eyes Open, Ardor Blossom Star, Blind Obsession, Fluid Sac, Hex Nail***
-  - If there are still 3 or more **Struggling/Hopeless** clashes, goes for Damage instead of Win Rate<br><br>
-  
-  <img src="ImageAssets/readme/ego.gif" width='100%' />
+Альтернативная штатная команда Windows:
 
-- ## Fuses EGO gifts
+```powershell
+pnputil /enum-devices /connected /deviceids
+```
 
-  <img align="left" src="ImageAssets/readme/gifts.png" width="49%">
+В выводе найдите `VID_258A&PID_1007`.
 
-  ### Makes a good team affinity build in shop
-    - Fuses gifts to get powerful Tier 4s.
-    - Upties and buys affinity-related gifts.
-    - If not all gifts are visible, it can **scroll through inventory** while fusing.
-    <br><br>
+## Ограничения и безопасность
 
-    **If lacking tier 4 for keyword(s):**
-    - The bot aggressively fuses the **first Tier 4 gift**, even using same-affinity gifts if needed.
-    <br><br>
+- Проект не гарантирует отсутствие санкций со стороны разработчиков Limbus Company. Использование автоматизации может противоречить правилам игры — пользователь самостоятельно оценивает этот риск.
+- Не запускайте автоматизацию без наблюдения.
+- Не устанавливайте неизвестные драйверы и не отключайте защитные механизмы Windows ради работы форка.
+- Не путайте обнаружение мыши в Windows с успешной передачей синтетического ввода в игру.
+- Не публикуйте личные данные, токены, пароли или конфиденциальные журналы при создании отчёта об ошибке.
 
-    **Once a tier 4 for each selected affinity is obtained:**
-    - Same-affinity gifts will **no longer be used for fusing**.
-    <br><br>
+## Разработка и тесты
 
-    **Once the affinity build is complete:**
-    - The bot will browse the shop for **same-affinity gifts** and buy them when found.
+В проекте настроен GitHub Actions workflow для проверки Windows backend.
 
-  <br clear="left" />
+Запуск тестов локально из корня проекта:
 
+```powershell
+python -m compileall -q source tests
+python -m unittest tests.test_native_windows_backend -v
+```
 
-# Video showcase (old version 1.0.3):
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=z3zJ8AMfWpw">
-    <img src="https://img.youtube.com/vi/z3zJ8AMfWpw/maxresdefault.jpg" alt="Showcase" />
-  </a>
-</p>
+Результаты CI: [GitHub Actions](https://github.com/zzMalinoviy/Charge-Grinder-ARDOR/actions).
 
-# User warning!
+Сообщения об ошибках и предложения можно отправлять через [Issues](https://github.com/zzMalinoviy/Charge-Grinder-ARDOR/issues). В отчёте укажите версию Windows, Python, используемую ветку и полный текст ошибки.
 
-This tool does not modify or access any game files and relies solely on the displayed information. <br> There have been no precedents of bans due to using this or similar tools, but I advise against excessive usage for longer than what is humanly possible. <br> I also advise against sharing your in-game ID along with the fact that you use this tool. | 
---- | 
+## Благодарности
 
+- **Walpth** — автор оригинального [Charge-Grinder](https://github.com/Walpth/Charge-Grinder).
+- Сообщество Limbus Company — за тестирование и обратную связь.
 
-# Installation
-### 📦 Option 1: Run the Prebuilt Executable 
-- ## Windows
-  <!-- [![Download](https://img.shields.io/badge/app.exe-Download-blue.svg?style=for-the-badge)](https://github.com/Walpth/Charge-Grinder/releases/latest/download/app.exe) <p> -->
-  - Launch **app.exe** from [the latest release](https://github.com/Walpth/Charge-Grinder/releases/latest) - no additional files required.
-- ## Linux (X11)
-  <!-- [![Download](https://img.shields.io/badge/CGrinder.AppImage-Download-yellow.svg?style=for-the-badge)](https://github.com/Walpth/Charge-Grinder/releases/latest/download/CGrinder-x86_64.AppImage) <p> -->
-  - Wayland is currently not suppored, so you would need to run X11 session.
-  - Download AppImage from [the latest release](https://github.com/Walpth/Charge-Grinder/releases/latest).
-  - Make it executable with `chmod +x CGrinder-x86_64.AppImage`.
+Форк сохраняет связь с оригинальным проектом; права на исходный код и материалы принадлежат соответствующим авторам. Перед распространением изменённых сборок ознакомьтесь с лицензией репозитория.
 
-### 🐍 Option 2: Run with Python
-Make sure you have **Python 3** installed. Then either:
 
-Windows: <br>
-`pip install -r requirements.txt`
+---
 
-+ install interception driver
+# Полный перевод основного README оригинального проекта
 
-Linux: <br>
-`pip install -r requirements_linux.txt`
+Ниже приведён перевод подробного описания возможностей, настроек и использования Charge-Grinder из README автора оригинального проекта [Walpth/Charge-Grinder](https://github.com/Walpth/Charge-Grinder). Технические особенности и рекомендации в этом разделе относятся к описанной автором версии оригинального проекта и могут отличаться в форке ARDOR.
 
-or manually install:
-- `opencv-python-headless`
-- `numpy`
-- `PySide6`
-- `python-xlib` _(Linux only)_
-- `mss` _(Linux only)_
-- `evdev` _(Linux only)_
+## Кратко о возможностях
 
-Then you can run `App.py` to launch the application.
+- **Скорость:** обычное прохождение MD6 занимает примерно 23–25 минут. С командой Rupture прохождение Hard MD занимает около 35–45 минут.
+- **Запуск с любого этапа исследования MD:** боту не обязательно начинать работу с самого начала забега.
+- **Перезапуск после неудачного забега:** если все выбранные грешники погибли, бот по умолчанию начинает забег заново.
+- **Повтор действий при сбое:** многие действия проверяются; если действие не выполнилось из-за несовпадения таймингов, бот пытается выполнить его повторно.
+- **Поддержка фарма Luxcavation.**
 
-# Usage:
+## Подробные функции
 
-> **Game interface must be in English!** <br> **No mods installed (e.g. speech bubbles)** <br> **HDR should probably be disabled if you have it** <br> **Make sure that the Limbus Company window is fully visible!** <br> Set the in-game resolution to **16:9** ratio (**1920x1080** is best, but **1280x720** also works)
+### Автоматический выбор команды
 
+Перед запуском необходимо заранее настроить названия команд. Бот определяет нужную команду по значку-ключевому слову, назначенному команде.
 
-- You can set up sinners and other settings upon program execution. ChargeGrinder will start running in 10 seconds after that. 
-- In the meantime you should switch to the Limbus Company window. It is not recommended to move the mouse while the bot is running, but you can Alt+Tab to another window and the bot will pause.
+**Поддерживаемые ключевые слова — одно слово:**
 
-# Recommended Graphics Settings:
+- SLASH, PIERCE, BLUNT;
+- BURN, BLEED, TREMOR, RUPTURE, SINKING, POISE, CHARGE;
+- WRATH, LUST, SLOTH, GLUT, GLOOM, PRIDE, ENVY.
 
-<img align="left" src="ImageAssets/readme/fullscreen.png" width="62%">
-<h3>1920x1080</h3>
+**Комбинации из двух слов:** поддерживаются сочетания любых двух ключевых слов из списка. Для двухсловных названий суффикс `#число` не используется.
 
-- Provides the best detection result
-- If your screen is Full HD or lower with a 16:9 aspect ratio, use Fullscreen at your screen's native resolution
-- If your screen resolution is higher than Full HD, use Windowed instead
+**Специальные правила:**
 
-<br clear="left" />
+- Название из одного слова может содержать номер, например `SINKING#2`.
+- Бот прокручивает список команд, пока не найдёт подходящую.
+- Если несколько команд имеют одинаковый значок-ключевое слово, можно выбрать нужное вхождение по порядковому номеру.
+- Например, `SINKING#2` означает вторую команду с ключевым словом SINKING в списке.
 
-<img align="left" src="ImageAssets/readme/windowed.png" width="62%">
-<h3>1280x720</h3>
+**Резервный вариант:** если подходящая команда не найдена, бот выбирает команду, установленную по умолчанию.
 
-- The resolution I usually test new versions with (and mostly use)
-- Use windowed mode only
+Примеры оформления названий команд:
 
-<br clear="left" />
+![Примеры названий команд](ImageAssets/readme/team_names.png)
 
-# Run stats
+Пример выбора повторяющейся команды:
 
-<img align="left" src="ImageAssets/readme/export.png" width="11%">
+![Повторяющиеся команды](ImageAssets/readme/duplicates.png)
 
-### You can export run data from game.log file to game.csv
+### Ротация команд
 
-<br clear="left" />
+Можно включить последовательное переключение между несколькими командами.
 
-### Example game.csv:
-| NORMAL     | BURN |
-|------------|------|
-| Avg Time   | Count|
-| 24:37      | 1    |
+- **Верхний ряд:** оранжевым отмечена отображаемая в данный момент команда, синим — остальные команды, участвующие в ротации.
+- Ротация начинается с текущей команды и продолжается слева направо.
+- **Нижний ряд:** сродства выбранной команды. Они влияют на сборку команды и подбор подарков E.G.O.
+- Порядок сродств имеет значение; необходимо выбрать хотя бы одно.
 
-| Fights     | Normal | Focused | Risky | Miniboss | Boss | Total  |
-|------------|--------|---------|-------|----------|------|--------|
-| Floor1     | 00:47  | none    | none  | none     | 02:20| 05:02  |
-| Floor2     | 00:44  | none    | none  | none     | 01:28| 04:29  |
-| Floor3     | 00:39  | none    | 01:08 | none     | 01:01| 04:12  |
-| Floor4     | 00:46  | none    | none  | 01:07    | 01:03| 04:17  |
-| Floor5     | 00:52  | 01:47   | none  | none     | 01:49| 06:15  |
+![Настройка ротации команд](ImageAssets/readme/rotation.png)
 
-| Packs               | EmotionalRepression | AddictingLust | HellsChicken | TheOutcast | RepressedWrath |
-|---------------------|---------------------|---------------|--------------|------------|----------------|
-| Avg Time           | 04:12               | 04:17         | 04:29        | 05:02      | 06:15          |
-| Count              | 1                   | 1             | 1            | 1          | 1              |
+### Рекомендуемые команды
+
+Рекомендации автора оригинального проекта:
+
+- **Normal MD:** BURN — наиболее быстрая команда, в среднем около 22 минут на забег.
+- **Hard MD:** RUPTURE — рекомендуемая команда, в среднем около 38 минут на забег.
+- **Extreme MD:** подходят как RUPTURE, так и TREMOR.
+
+![Пример настройки команды](ImageAssets/readme/team.png)
+
+### Выбор наборов этажей
+
+По умолчанию бот старается избегать наборов с высокой вероятностью гибели и затяжными боями, например:
+
+- The Noon of Violet;
+- Murder on the WARP Express;
+- Full-Stopped by a Bullet;
+- Timekilling Time;
+- Nocturnal Sweeping.
+
+Также бот отдаёт приоритет этажам с уникальными подарками E.G.O., например The Outcast и Hell's Chicken.
+
+Приоритеты наборов можно настроить самостоятельно в конфигурации.
+
+**Важно:**
+- списки приоритетных и исключённых наборов задаются отдельно для каждой команды;
+- для Normal MD и Hard MD используются разные конфигурации.
+
+![Настройки наборов этажей](ImageAssets/readme/config.png)
+
+### Выбор следующего узла
+
+Бот распознаёт доступные узлы на карте, оценивает примерное время прохождения и анализирует видимые варианты, чтобы построить наиболее быстрый маршрут.
+
+Оценки времени из README оригинального проекта:
+
+| Тип узла | Оценочное время |
+|---|---:|
+| Событие (Event) | 0 секунд |
+| Обычный бой (Normal) | 52 секунды |
+| Мини-босс (Miniboss) | 67 секунд |
+| Сфокусированный бой (Focused) | 77 секунд |
+| Рискованный бой (Risky) | 87 секунд |
+
+![Распознаваемые типы узлов](ImageAssets/readme/nodes.png)
+
+![Пример построения маршрута](ImageAssets/readme/paths.png)
+
+### Проведение боёв
+
+#### Normal MD
+
+- В сфокусированных столкновениях бот выбирает победную вероятность (Win Rate).
+- В столкновениях с обычными противниками комбинирует навыки 1-го и 2-го уровня.
+- Анимации навыка 3-го уровня занимают дополнительное время, поэтому автор рекомендует по возможности избегать его использования.
+- E.G.O. не используются, поскольку их применение заметно увеличивает время прохождения.
+
+![Пример последовательности навыков](ImageAssets/readme/skills.gif)
+
+#### Hard MD
+
+- Для всех боёв используется стратегия Win Rate.
+- Если столкновение оценивается как **Struggling** или **Hopeless**, бот выбирает самое левое доступное E.G.O.
+- Если при таком столкновении выбрано E.G.O., оно может быть заменено защитным навыком, пока таких случаев меньше трёх.
+- Если после выбора E.G.O. остаётся три или более столкновений со статусом **Struggling/Hopeless**, бот заменяет E.G.O. на альтернативу с высоким значением броска.
+
+К вариантам E.G.O. с высоким значением броска в оригинальном README отнесены:
+
+*Sunshower, Magic Bullet, Holiday, Effervescent Corrosion, Dimension Shredder, Ebony Stem, Binds, Ya Sunyata Tad Rupam, Garden of Thorns, AEDD, Lantern, Cavernous Wailing, Capote, Pursuance, Regret, Rime Shank, Wishing Cairn, Electric Screaming, 4th Match Flame, Red Eyes Open, Ardor Blossom Star, Blind Obsession, Fluid Sac, Hex Nail.*
+
+Если после замен всё ещё остаётся три или более столкновений **Struggling/Hopeless**, бот отдаёт предпочтение нанесению урона (Damage), а не вероятности победы (Win Rate).
+
+![Пример выбора E.G.O.](ImageAssets/readme/ego.gif)
+
+### Объединение подарков E.G.O.
+
+В магазине бот формирует сборку, ориентированную на сродства выбранной команды:
+
+- объединяет подарки, чтобы получить мощные подарки 4-го уровня;
+- повышает уровень и покупает подарки, связанные с выбранными сродствами;
+- при необходимости прокручивает инвентарь, если все подарки не помещаются на экране.
+
+**Если подарка 4-го уровня для выбранного ключевого слова ещё нет:**
+
+- бот активно объединяет подарки, чтобы получить первый подарок 4-го уровня; при необходимости использует для этого подарки одного и того же сродства.
+
+**Когда получен подарок 4-го уровня для каждого выбранного сродства:**
+
+- подарки одного сродства больше не используются для объединения.
+
+**Когда сборка по сродствам завершена:**
+
+- бот просматривает магазин и покупает найденные подарки, соответствующие выбранным сродствам.
+
+![Объединение подарков E.G.O.](ImageAssets/readme/gifts.png)
+
+## Видео демонстрация
+
+Видео показывает старую версию программы **1.0.3** и не обязательно отражает текущее поведение:
+
+[Посмотреть демонстрацию Charge-Grinder на YouTube](https://www.youtube.com/watch?v=z3zJ8AMfWpw)
+
+## Предупреждение пользователю
+
+По заявлению автора оригинального проекта, инструмент не изменяет игровые файлы и использует информацию, отображаемую на экране.
+
+Автор также рекомендует не злоупотреблять автоматизацией и не распространять сведения о своём игровом аккаунте вместе с информацией об использовании подобных инструментов.
+
+Это не является гарантией отсутствия санкций со стороны разработчиков игры. Использование автоматизации остаётся на усмотрение пользователя и может быть связано с риском нарушения правил игры.
+
+## Установка оригинального проекта
+
+В оригинальном README описаны два варианта установки.
+
+### Вариант 1. Готовая сборка
+
+**Windows**
+
+Автор предлагает загрузить `app.exe` из [последнего релиза оригинального проекта](https://github.com/Walpth/Charge-Grinder/releases/latest). Дополнительные файлы для этого варианта не требуются.
+
+**Linux (X11)**
+
+- Wayland в описанной версии не поддерживается; требуется сеанс X11.
+- Загрузите AppImage из [последнего релиза](https://github.com/Walpth/Charge-Grinder/releases/latest).
+- Сделайте файл исполняемым:
+
+  ```bash
+  chmod +x CGrinder-x86_64.AppImage
+  ```
+
+### Вариант 2. Запуск через Python
+
+Установите Python 3.
+
+**Windows:**
+
+```powershell
+pip install -r requirements.txt
+```
+
+В оригинальной инструкции также требуется установить Interception Driver. В форке ARDOR ведётся работа над альтернативным Windows backend; не устанавливайте драйвер только на основании старой инструкции, если используете изменённую ветку.
+
+**Linux:**
+
+```bash
+pip install -r requirements_linux.txt
+```
+
+Либо установите зависимости вручную:
+
+- `opencv-python-headless`;
+- `numpy`;
+- `PySide6`;
+- `python-xlib` — только Linux;
+- `mss` — только Linux;
+- `evdev` — только Linux.
+
+После установки запустите приложение командой:
+
+```bash
+python App.py
+```
+
+## Использование
+
+Перед запуском автор оригинального проекта рекомендует:
+
+- установить английский язык интерфейса игры;
+- не использовать модификации интерфейса, например моды с речевыми пузырями;
+- отключить HDR, если он включён и вызывает проблемы распознавания;
+- убедиться, что окно Limbus Company полностью видно на экране;
+- установить соотношение сторон 16:9. Рекомендуемое разрешение — 1920×1080; 1280×720 также может работать.
+
+После запуска программы можно настроить грешников и остальные параметры. Согласно оригинальной инструкции, Charge-Grinder начинает работу через 10 секунд после настройки.
+
+За это время переключитесь на окно Limbus Company. Не рекомендуется перемещать мышь во время работы бота. При переключении через Alt+Tab бот должен приостанавливать работу — это поведение описано в оригинальной документации.
+
+## Рекомендуемые графические настройки
+
+### 1920×1080
+
+- Обеспечивает наилучший результат распознавания.
+- Если экран имеет разрешение Full HD или ниже и соотношение сторон 16:9, рекомендуется полноэкранный режим с родным разрешением дисплея.
+- Если разрешение экрана выше Full HD, автор рекомендует оконный режим.
+
+![Полноэкранный режим](ImageAssets/readme/fullscreen.png)
+
+### 1280×720
+
+- Это разрешение автор использует для тестирования новых версий.
+- Рекомендуется только оконный режим.
+
+![Оконный режим](ImageAssets/readme/windowed.png)
+
+## Статистика прохождений
+
+Charge-Grinder позволяет экспортировать данные о забегах из файла `game.log` в CSV-файл `game.csv`.
+
+![Экспорт статистики](ImageAssets/readme/export.png)
+
+Пример сводной статистики:
+
+| Показатель | Значение |
+|---|---:|
+| Режим | NORMAL |
+| Команда | BURN |
+| Среднее время | 24:37 |
+| Количество забегов | 1 |
+
+Пример времени прохождения этажей:
+
+| Этаж | Обычный бой | Сфокусированный | Рискованный | Мини-босс | Босс | Всего |
+|---|---:|---:|---:|---:|---:|---:|
+| Floor 1 | 00:47 | — | — | — | 02:20 | 05:02 |
+| Floor 2 | 00:44 | — | — | — | 01:28 | 04:29 |
+| Floor 3 | 00:39 | — | 01:08 | — | 01:01 | 04:12 |
+| Floor 4 | 00:46 | — | — | 01:07 | 01:03 | 04:17 |
+| Floor 5 | 00:52 | 01:47 | — | — | 01:49 | 06:15 |
+
+Пример статистики по наборам этажей:
+
+| Показатель | Emotional Repression | Addicting Lust | Hell's Chicken | The Outcast | Repressed Wrath |
+|---|---:|---:|---:|---:|---:|
+| Среднее время | 04:12 | 04:17 | 04:29 | 05:02 | 06:15 |
+| Количество | 1 | 1 | 1 | 1 | 1 |
+
+---
+
+*Источник перевода: README проекта [Walpth/Charge-Grinder](https://github.com/Walpth/Charge-Grinder). Названия игровых механик, статусы столкновений, ключевые слова команд и названия E.G.O. оставлены на английском, чтобы их было проще сопоставлять с интерфейсом игры.*

@@ -13,7 +13,7 @@ from source.utils.movement.builder import build_trajectory
 from source.utils.movement.inertia import get_inherited_velocity, update_inertia
 from source.utils.movement.pointer_gain import update_pointer_scale, execute_trajectory
 
-from source.utils.bridge.bridge import Bridge
+from source.utils.bridge.native_windows import Bridge
 
 try:
     ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
@@ -466,15 +466,28 @@ def check_window():
 
 def set_window():
     hwnd = ctypes.windll.user32.FindWindowW(None, p.LIMBUS_NAME)
+    if not hwnd:
+        raise WindowError(
+            "Limbus Company window was not found. Launch the game and wait "
+            "until its window is visible before starting the bot."
+        )
 
     rect = ctypes.wintypes.RECT()
-    ctypes.windll.user32.GetClientRect(hwnd, ctypes.byref(rect))
+    if not ctypes.windll.user32.GetClientRect(hwnd, ctypes.byref(rect)):
+        raise WindowError("Unable to read the Limbus Company client area.")
 
     pt = ctypes.wintypes.POINT(0, 0)
-    ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(pt))
+    if not ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(pt)):
+        raise WindowError("Unable to determine the Limbus Company window position.")
 
     client_width = rect.right - rect.left
     client_height = rect.bottom - rect.top
+    if client_width <= 0 or client_height <= 0:
+        raise WindowError(
+            f"Limbus Company window has invalid client dimensions: "
+            f"{client_width} x {client_height}. Make sure the game is open "
+            "and not minimized."
+        )
     left, top = pt.x, pt.y
 
     target_ratio = 16 / 9

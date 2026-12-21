@@ -3,7 +3,7 @@ from source.teams import HARD, TEAMS
 from source.utils.paths import PTH
 from source.utils.utils import amplify, imread_unicode
 import logging
-import logging
+import cv2
 from source_app.params import CACHE
 
 

@@ -1,6 +1,8 @@
 name: Build ARDOR Windows release
 
 on:
+  push:
+    branches: [ardor-native-input]
   workflow_dispatch:
     inputs:
       version:

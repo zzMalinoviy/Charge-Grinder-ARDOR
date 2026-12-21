@@ -136,13 +136,19 @@ class Bridge:
             pass
 
     def close(self):
-        self.key_release_all()
-        for button in tuple(self._pressed_buttons):
+        # Best-effort cleanup: one failed release must not prevent the others.
+        try:
             try:
-                self.mouse_release(button)
+                self.key_release_all()
             except Exception:
                 pass
-        self._opened = False
+            for button in tuple(self._pressed_buttons):
+                try:
+                    self.mouse_release(button)
+                except Exception:
+                    self._pressed_buttons.discard(button)
+        finally:
+            self._opened = False
 
     def is_open(self):
         return self._opened
